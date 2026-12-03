@@ -2275,7 +2275,6 @@ namespace vc
         }
 
         if (
-          !generic_origin &&
           !has_unresolved_type(def_param / Type, target.subst) &&
           !constructor_seed)
           continue;
