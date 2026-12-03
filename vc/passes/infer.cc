@@ -2982,37 +2982,25 @@ namespace vc
     std::vector<Location> element_value_locs;
   };
 
+  static Node homogeneous_array_type(const std::vector<Node>& elements)
+  {
+    Node common;
+    for (auto& element : elements)
+    {
+      if (!element)
+        return {};
+      auto resolved = resolve_default(element);
+      if (common && !same_type_tree(common, resolved))
+        return {};
+      common = resolved;
+    }
+    return common ? clone(common) : Node{};
+  }
+
   static Node infer_tracked_tuple_type(const TupleTracking& tt)
   {
     if (tt.is_array_lit)
-    {
-      Node common;
-      bool uniform = true;
-      for (size_t i = 0; i < tt.size && uniform; i++)
-      {
-        if (tt.element_value_locs[i].view().empty())
-        {
-          uniform = false;
-          break;
-        }
-
-        auto& et = tt.element_types[i];
-        if (!et || !extract_primitive(et))
-        {
-          uniform = false;
-          break;
-        }
-
-        if (!common)
-          common = clone(et);
-        else if (et->front()->type() != common->front()->type())
-          uniform = false;
-      }
-
-      if (uniform && common && tt.size > 0)
-        return clone(common);
-      return {};
-    }
+      return homogeneous_array_type(tt.element_types);
 
     for (size_t i = 0; i < tt.size; i++)
       if (!tt.element_types[i])
@@ -4329,29 +4317,15 @@ namespace vc
           }
         }
 
-        // Determine homogeneous type.
-        Node common;
-        bool uniform = true;
-        for (size_t i = 0; i < tt.size && uniform; i++)
+        for (size_t i = 0; i < tt.size; i++)
         {
-          if (tt.element_value_locs[i].view().empty())
-          {
-            uniform = false;
-            break;
-          }
           auto it = env.find(tt.element_value_locs[i]);
-          if (it == env.end() || !extract_primitive(it->second.type))
-          {
-            uniform = false;
-            break;
-          }
-          if (!common)
-            common = clone(it->second.type);
-          else if (it->second.type->front()->type() != common->front()->type())
-            uniform = false;
+          tt.element_types[i] =
+            it == env.end() ? Node{} : clone(it->second.type);
         }
-        if (uniform && common && tt.size > 0)
-          env[loc] = {clone(common), false, {}};
+        auto tracked = infer_tracked_tuple_type(tt);
+        if (tracked)
+          env[loc] = {tracked, false, {}};
       }
       else
       {
@@ -5095,44 +5069,6 @@ namespace vc
         if (values_it == final_tuple_values.end())
           continue;
 
-        if (info.is_array_lit)
-        {
-          Node common;
-          bool uniform = true;
-          for (auto& value_loc : values_it->second)
-          {
-            if (value_loc.view().empty())
-            {
-              uniform = false;
-              break;
-            }
-            auto env_it = exit_envs[i].find(value_loc);
-            if (env_it == exit_envs[i].end())
-            {
-              uniform = false;
-              break;
-            }
-            auto prim = extract_primitive(env_it->second.type);
-            if (!prim)
-            {
-              uniform = false;
-              break;
-            }
-            if (!common)
-              common = clone(env_it->second.type);
-            else if (
-              env_it->second.type->front()->type() != common->front()->type())
-            {
-              uniform = false;
-              break;
-            }
-          }
-
-          if (uniform && common && info.size > 0)
-            final_newarray_types[tuple_loc] = clone(common);
-          continue;
-        }
-
         bool complete = true;
         std::vector<Node> elems;
         elems.reserve(info.size);
@@ -5154,6 +5090,14 @@ namespace vc
 
         if (!complete || elems.empty())
           continue;
+
+        if (info.is_array_lit)
+        {
+          auto common = homogeneous_array_type(elems);
+          if (common)
+            final_newarray_types[tuple_loc] = common;
+          continue;
+        }
 
         if (elems.size() == 1)
         {
