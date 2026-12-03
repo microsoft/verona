@@ -1,0 +1,175 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Verona",
+  "scopeName": "source.verona",
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#raw-strings" },
+    { "include": "#strings" },
+    { "include": "#characters" },
+    { "include": "#numbers" },
+    { "include": "#keywords" },
+    { "include": "#builtins" },
+    { "include": "#identifiers" },
+    { "include": "#punctuation" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.double-slash.verona",
+          "match": "//.*$"
+        },
+        { "include": "#block-comment" }
+      ]
+    },
+    "block-comment": {
+      "name": "comment.block.verona",
+      "begin": "/\\*",
+      "end": "\\*/",
+      "patterns": [
+        { "include": "#block-comment" }
+      ]
+    },
+    "raw-strings": {
+      "name": "string.quoted.other.raw.verona",
+      "begin": "('+)(\")",
+      "beginCaptures": {
+        "0": { "name": "punctuation.definition.string.begin.verona" }
+      },
+      "end": "\"\\1",
+      "endCaptures": {
+        "0": { "name": "punctuation.definition.string.end.verona" }
+      }
+    },
+    "strings": {
+      "name": "string.quoted.double.verona",
+      "begin": "\"",
+      "beginCaptures": {
+        "0": { "name": "punctuation.definition.string.begin.verona" }
+      },
+      "end": "\"",
+      "endCaptures": {
+        "0": { "name": "punctuation.definition.string.end.verona" }
+      },
+      "patterns": [
+        {
+          "name": "constant.character.escape.verona",
+          "match": "\\\\."
+        }
+      ]
+    },
+    "characters": {
+      "name": "string.quoted.single.verona",
+      "begin": "'",
+      "beginCaptures": {
+        "0": { "name": "punctuation.definition.string.begin.verona" }
+      },
+      "end": "'",
+      "endCaptures": {
+        "0": { "name": "punctuation.definition.string.end.verona" }
+      },
+      "patterns": [
+        {
+          "name": "constant.character.escape.verona",
+          "match": "\\\\."
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.float.verona",
+          "match": "\\b(?:0x[_[:xdigit:]]+\\.[_[:xdigit:]]+(?:p[+-][_[:digit:]]+)?|[[:digit:]][_[:digit:]]*\\.[[:digit:]]+(?:e[+-]?[[:digit:]]+)?)\\b"
+        },
+        {
+          "name": "constant.numeric.integer.verona",
+          "match": "\\b(?:0b[_01]+|0o[_0-7]+|0x[_[:xdigit:]]+|[[:digit:]][_[:digit:]]*)\\b"
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.control.verona",
+          "match": "\\b(?:if|else|while|when|break|continue|return|raise|match)\\b"
+        },
+        {
+          "name": "keyword.control.import.verona",
+          "match": "\\buse\\b"
+        },
+        {
+          "name": "storage.type.verona",
+          "match": "\\b(?:let|var|shape)\\b"
+        },
+        {
+          "name": "storage.modifier.verona",
+          "match": "\\b(?:where|ref|once)\\b"
+        },
+        {
+          "name": "keyword.operator.new.verona",
+          "match": "\\bnew\\b"
+        },
+        {
+          "name": "constant.language.boolean.verona",
+          "match": "\\b(?:true|false)\\b"
+        }
+      ]
+    },
+    "builtins": {
+      "patterns": [
+        {
+          "match": "(:::)(\\s*)([_[:alpha:]][_[:alnum:]]*)",
+          "captures": {
+            "1": { "name": "punctuation.accessor.verona" },
+            "3": { "name": "support.function.builtin.verona" }
+          }
+        },
+        {
+          "name": "support.type.verona",
+          "match": "\\b(?:i8|i16|i32|i64|ilong|isize|u8|u16|u32|u64|ulong|usize|f32|f64|bool|string|array|cown|ptr|callback|any|none|nomatch)\\b"
+        },
+        {
+          "name": "variable.language.verona",
+          "match": "\\bself\\b"
+        }
+      ]
+    },
+    "identifiers": {
+      "patterns": [
+        {
+          "name": "variable.language.anonymous.verona",
+          "match": "\\b_\\b"
+        },
+        {
+          "name": "entity.name.function.verona",
+          "match": "\\b[_[:alpha:]][_[:alnum:]]*\\b(?=\\s*(?:\\[[^\\]\\r\\n]*\\]\\s*)?\\()"
+        },
+        {
+          "name": "variable.other.verona",
+          "match": "\\b[_[:alpha:]][_[:alnum:]]*\\b"
+        }
+      ]
+    },
+    "punctuation": {
+      "patterns": [
+        {
+          "name": "punctuation.accessor.verona",
+          "match": ":::|::|\\."
+        },
+        {
+          "name": "keyword.operator.verona",
+          "match": "[!#$%&*+/<=>?@^`|~-]+"
+        },
+        {
+          "name": "punctuation.section.verona",
+          "match": "[{}\\[\\]()]"
+        },
+        {
+          "name": "punctuation.separator.verona",
+          "match": "[,;:]"
+        }
+      ]
+    }
+  }
+}

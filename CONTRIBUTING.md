@@ -16,6 +16,26 @@ contact [opencode@microsoft.com](mailto:opencode@microsoft.com) with any additio
 
 [TODO]
 
+## Language and editor changes
+
+Keep compiler syntax and the [VS Code extension](tools/vscode/README.md) aligned
+in the same PR:
+
+- [ ] Review `tools/vscode/syntaxes/verona.tmLanguage.json` and
+  `tools/vscode/language-configuration.json` when changing keywords, literals,
+  comments, operators, or contextual syntax.
+- [ ] Add focused tokenization cases in `tools/vscode/test/grammar.test.mjs`
+  for new or changed syntax, including delimiter and editing edge cases.
+- [ ] Run `npm ci --ignore-scripts`, `npm test`, and `npm run package` from
+  `tools/vscode/`. CI runs these checks and includes them in `all-checks`.
+- [ ] When shipping highlighting or editing changes, bump the extension version
+  in `package.json` and `package-lock.json`, rebuild the VSIX, and document
+  user-visible changes in the extension README.
+
+The compiler's `vc/passes/parser.cc` and `vc/passes/structure.cc` remain the
+syntax authorities. Tests automatically check highlighting for reserved words
+and booleans from the lexer; other syntax changes still need explicit review.
+
 ## Style
 
 We use `clang-format-20` on our CI bots, which will fail the pull request if the code is not formatted as expected.

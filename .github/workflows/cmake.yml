@@ -95,8 +95,28 @@ jobs:
         clang-format-20 --version
         cmake --build build/debug --target verona-clangformat-check
 
+  vscode:
+    runs-on: "ubuntu-latest"
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: tools/vscode
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+    - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+      with:
+        node-version: "22"
+        cache: npm
+        cache-dependency-path: tools/vscode/package-lock.json
+    - name: Test and package Verona highlighting
+      run: |
+        npm ci --ignore-scripts
+        npm test
+        npm run package
+
   all-checks:
-    needs: [ build-test, format ]
+    needs: [ build-test, format, vscode ]
     runs-on: "ubuntu-latest"
     steps:
     - name: Dummy step

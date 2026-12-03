@@ -1,0 +1,45 @@
+{
+  "name": "verona-language",
+  "displayName": "Verona",
+  "description": "Syntax highlighting and basic editing support for Verona source files.",
+  "version": "0.1.0",
+  "publisher": "verona-local",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/microsoft/verona.git",
+    "directory": "tools/vscode"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "verona",
+        "aliases": ["Verona", "verona"],
+        "extensions": [".v"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "verona",
+        "scopeName": "source.verona",
+        "path": "./syntaxes/verona.tmLanguage.json"
+      }
+    ]
+  },
+  "scripts": {
+    "test": "node --test",
+    "package": "vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "4.1.1",
+    "vscode-oniguruma": "2.0.1",
+    "vscode-textmate": "9.4.0"
+  }
+}
