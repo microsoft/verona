@@ -4,6 +4,9 @@
 
 This chapter is a reference for the `vc` compiler and `vbci` interpreter command-line interfaces.
 
+For editor highlighting without a compiler build, see the
+[Verona VS Code extension](../../tools/vscode/README.md).
+
 ---
 
 ## 21.1 Compiling (`vc`)
