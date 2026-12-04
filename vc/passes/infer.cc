@@ -3138,7 +3138,6 @@ namespace vc
         const Location& loc, const Node& type, bool is_fixed = false) -> bool {
       bool changed = false;
 
-      // Backward unions must not widen a more precise forward type.
       auto forward = env.find(loc);
       bool keep_forward = false;
       if (
