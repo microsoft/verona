@@ -3138,7 +3138,19 @@ namespace vc
         const Location& loc, const Node& type, bool is_fixed = false) -> bool {
       bool changed = false;
 
-      if (merge_env(env, loc, type, top))
+      auto forward = env.find(loc);
+      bool keep_forward = false;
+      if (
+        forward != env.end() && forward->second.type && type &&
+        !forward->second.type->empty() && !type->empty() &&
+        type->front() == Union &&
+        !forward->second.type->front()->in({Union, TypeVar}) &&
+        !is_default_type(forward->second.type))
+      {
+        SequentCtx ctx{top, {}, {}};
+        keep_forward = Subtype(ctx, forward->second.type, type);
+      }
+      if (!keep_forward && merge_env(env, loc, type, top))
       {
         changes.forward = true;
         changed = true;
